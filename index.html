@@ -18,7 +18,7 @@ body:not(.running) #touch{display:none}#stick{width:clamp(96px,17vw,150px);aspec
 #photo{top:65px;right:12px;width:120px}#help{display:none}#overlay{padding:12px;place-items:center;background:#10243866}article{max-height:90dvh;overflow:auto;margin:8px;padding:20px}#msg{top:18%;font-size:18px}
 }
 @media(any-pointer:coarse) and (orientation:portrait){#actions{grid-template-columns:repeat(2,52px)}#actions button[data-k=" "]{grid-column:span 1}#stick{width:105px}}
-</style></head><body><canvas id="game"></canvas><div id="hud"><small>NEIGHBORHOOD RUN</small><h1>BLOCKRUNNER</h1><div id="stats"></div></div><div id="msg"></div><div id="photo"><img id="snap"><b>STREET SNAPSHOT</b></div><div id="help">W A S D / arrows · Move &nbsp; | &nbsp; Space · Jump / vault &nbsp; | &nbsp; Shift · Sprint &nbsp; | &nbsp; C · Slide &nbsp; | &nbsp; H · Hop<br>E · Fart double jump &nbsp; | &nbsp; F · Front flip<br>E · Fart double jump<br>Q · Backflip<br>G · Air spin<br>H · Hop &nbsp; | &nbsp; R · Restart</div><button id="pauseButton" aria-label="Pause">Ⅱ</button><div id="touch"><div id="stick" aria-label="Movement joystick"><i></i></div><div id="actions"><button data-k="shift">RUN</button><button data-k="c">SLIDE</button><button data-k="h">HOP</button><button data-k="e">FART</button><button id="tricksToggle">TRICKS</button><button data-k=" ">JUMP</button></div><div id="trickPad" hidden><button data-k="f">FLIP</button><button data-k="q">BACK</button><button data-k="g">SPIN</button></div></div><div id="overlay"><article><small>3D PARKOUR GAME</small><h2>Blockrunner</h2><p>Race through the neighborhood or shrink down for a house run. Leap across giant books, furniture and everyday objects to reach the finish gate!</p><p>On tablets, use the left stick to move and the right buttons for jumps and tricks. On a keyboard, use WASD and Space.</p><button id="start">Start neighborhood</button><button id="houseStart">House run</button><button id="settingsOpen">Settings</button><button id="controlsOpen">Controls</button></article></div>
+</style></head><body><canvas id="game"></canvas><div id="hud"><small>NEIGHBORHOOD RUN</small><h1>BLOCKRUNNER</h1><div id="stats"></div></div><div id="msg"></div><div id="photo"><img id="snap"><b>STREET SNAPSHOT</b></div><div id="help">W A S D / arrows · Move &nbsp; | &nbsp; Space · Jump / vault &nbsp; | &nbsp; Shift · Sprint &nbsp; | &nbsp; C · Slide &nbsp; | &nbsp; H · Hop<br>E · Fart double jump &nbsp; | &nbsp; F · Front flip<br>E · Fart double jump<br>Q · Backflip<br>G · Air spin<br>H · Hop &nbsp; | &nbsp; R · Restart</div><button id="pauseButton" aria-label="Pause">Ⅱ</button><div id="touch"><div id="stick" aria-label="Movement joystick"><i></i></div><div id="actions"><button data-k="shift">RUN</button><button data-k="c">SLIDE</button><button data-k="h">HOP</button><button data-k="e">FART</button><button id="tricksToggle">TRICKS</button><button data-k=" ">JUMP</button></div><div id="trickPad" hidden><button data-k="f">FLIP</button><button data-k="q">BACK</button><button data-k="g">SPIN</button></div></div><div id="overlay"><article><small>3D PARKOUR GAME</small><h2>Blockrunner</h2><p>Explore the neighborhood, a miniature house or Port Huron-inspired Townscape. Leap across giant books, furniture and everyday objects to reach the finish gate!</p><p>On tablets, use the left stick to move and the right buttons for jumps and tricks. On a keyboard, use WASD and Space.</p><button id="start">Start neighborhood</button><button id="houseStart">House run</button><button id="townStart">Townscape</button><button id="settingsOpen">Settings</button><button id="controlsOpen">Controls</button></article></div>
 <div id="shrink"><svg viewBox="0 0 80 140" width="80" height="140" aria-hidden="true"><circle cx="40" cy="17" r="14" fill="currentColor"/><path d="M26 36 Q40 30 54 36 L66 78 57 82 49 55 49 88 55 132 43 134 39 98 35 134 23 132 29 88 29 55 21 82 12 78Z" fill="currentColor"/></svg><small>SIZE SHIFT</small><strong>House run</strong><span>Entering the miniature world</span></div><div id="panel" class="panel"><article id="panelBody"></article></div><script>
 const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:false});if(!gl)document.body.innerHTML='WebGL is required.';
 const tablet=navigator.maxTouchPoints>1&&matchMedia("(any-pointer:coarse)").matches;
@@ -104,7 +104,7 @@ let fartReady=true,hover=0;let flipDir=1,spin=0;let vault=0,foot=0,airBlend=0,la
 function reset(){fartReady=true;hover=0;flipDir=1;spin=0;airBlend=0;landBend=0;hop=0;hopChain=0;lastLand=-10;vault=0;foot=0;shake=0;combo=1;tricks=0;comboTime=0;paused=false;vel={x:0,z:0};cam=null;particles=[];slide=0;flip=0;flipCount=0;player={x:0,y:.08,z:40};vy=0;ground=true;faceAng=0;photos=0;score=0;elapsed=0;done=false;npcs.forEach(n=>n.shot=false);document.querySelector('#photo').style.display='none'}reset();
 function message(s){document.querySelector('#msg').textContent=s;notice=2}
 function start(){document.body.classList.add("running");document.querySelector('#overlay').style.display='none';document.querySelector('#panel').style.display='none';playing=true;paused=false}
-document.querySelector('#start').onclick=()=>{sound('ui');switchMap('neighborhood',false);start()};document.querySelector('#houseStart').onclick=()=>{sound('ui');switchMap('house');start()};
+document.querySelector('#start').onclick=()=>{sound('ui');switchMap('neighborhood',false);start()};document.querySelector('#houseStart').onclick=()=>{sound('ui');switchMap('house');start()};document.querySelector('#townStart').onclick=()=>{sound('ui');switchMap('town',false);start()};
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!e.repeat&&playing&&!done&&!paused){if(k==='c'&&ground){slide=.85;trick('Slide',10);sound('slide');message('Slide!')}if(k==='f'&&!ground&&flip<=0){flipDir=1;flip=.8;flipCount++;trick('Flip',50);sound('jump');message('Air flip! +50')}}keys[k]=true;if(k==='e'&&!e.repeat&&playing&&!paused&&!done)fartBoost();if((k==='q'||k==='g')&&!e.repeat&&playing&&!paused&&!done&&!ground)airMove(k);if(k==='h'&&!e.repeat&&playing&&!paused&&!done&&ground)hopMove();if(k==='escape'&&playing&&!done){if(paused){paused=false;closePanel()}else pause()}if(k==='r'&&playing){reset();start();message('Run restarted')}if(k===' '&&!e.repeat&&playing&&!paused&&!done&&ground){let near=solid.some(o=>o.y+o.b/2<1.7&&o.y+o.b/2>.35&&Math.hypot(o.x-player.x,o.z-player.z)<Math.max(o.a,o.c)/2+1.4);hop=0;vy=9.8;ground=false;if(near){vault=.55;trick("Vault",40);sound("vault")}else{trick("Jump",10);sound("jump")}}if(k==='enter'&&!playing)start()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={});
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let k=b.dataset.k;if(!e.repeat&&playing&&!done){if(k==='c'&&ground){slide=.85;message('Slide!')}if(k==='f'&&!ground&&flip<=0){flipDir=1;flip=.8;flipCount++;score+=50;message('Air flip! +50')}}if(k==='e'&&playing&&!paused&&!done)fartBoost();if((k==='q'||k==='g')&&playing&&!paused&&!done&&!ground)airMove(k);if(k==='h'&&playing&&!paused&&!done&&ground)hopMove();keys[k]=true;if(k===' '&&ground&&playing&&!paused){hop=0;vy=9.8;ground=false;score+=10}};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.k]=false});
@@ -125,13 +125,19 @@ let blend=1-Math.exp(-dt*(len?12:16));vel.x+=(dx*speed-vel.x)*blend;vel.z+=(dz*s
 if(Math.hypot(vel.x,vel.z)>.25){let aim=Math.atan2(vel.x,vel.z);faceAng+=Math.atan2(Math.sin(aim-faceAng),Math.cos(aim-faceAng))*(1-Math.exp(-dt*14))}
 stride+=dt*Math.min(21,Math.hypot(vel.x,vel.z)*3.5);
 for(let axis of ['x','z']){let nx=player.x+(axis==='x'?vel.x*dt:0),nz=player.z+(axis==='z'?vel.z*dt:0);if(!solid.some(o=>overlap(nx,nz,o)&&player.y<o.y+o.b/2-.06&&player.y+(slide>0?.8:1.6)>o.y-o.b/2)) {player.x=nx;player.z=nz}}
-player.x=Math.max(-35,Math.min(35,player.x));player.z=Math.max(-130,Math.min(46,player.z));
+player.x=Math.max(-35,Math.min(currentMap==='town'?10:35,player.x));player.z=Math.max(-130,Math.min(46,player.z));
 let old=player.y;if(hover>0&&vy<1.2){vy=Math.max(-.35,vy-2*dt)}else vy-=19*dt;player.y+=vy*dt;let floor=.08;for(let o of solid){let top=o.y+o.b/2;if(overlap(player.x,player.z,o)&&old>=top-.08&&player.y<=top&&vy<=0)floor=Math.max(floor,top)}
 if(player.y<=floor&&vy<=0){fartReady=true;hover=0;if(!ground&&vy< -3){landBend=.24;lastLand=elapsed;shake=Math.min(.15,-vy*.012);sound("land");for(let j=0;j<12;j++)particles.push({x:player.x,y:floor+.08,z:player.z,vx:(Math.random()-.5)*3,vy:Math.random()*1.6,vz:(Math.random()-.5)*3,life:.45+Math.random()*.35})}player.y=floor;vy=0;ground=true}else ground=false;
 for(let n of npcs){if(!n.shot&&Math.hypot(n.x-player.x,n.z-player.z)<9){n.shot=true;window.captured=false;photos++;score+=100;sound('shutter');flash=.22;lastPhoto=1;message('📸 Nice shot! +100')}}
 if(player.z< -115&&!done){done=true;score+=500;sound('finish')}
 }
 // Rounded, articulated body segments share joint positions.
+function townBeam(A,B,width,col){
+let d=B.map((v,i)=>v-A[i]),len=Math.hypot(...d);if(len<.01)return;
+let Y=d.map(v=>v/len),X=norm(cross(Y,Math.abs(Y[2])>.9?[1,0,0]:[0,0,1])),Z=cross(X,Y),mid=A.map((v,i)=>(v+B[i])/2);
+let m=[...X.map(v=>v*width),0,...Y.map(v=>v*len),0,...Z.map(v=>v*width),0,...mid,1];
+gl.uniformMatrix4fv(M,false,m);gl.uniform3fv(C,col);gl.drawArrays(gl.TRIANGLES,0,cubeCount);
+}
 function toyPhotographer(n,t){
 let angle=n.s>0?-Math.PI/2:Math.PI/2,co=Math.cos(angle),si=Math.sin(angle),bob=Math.sin(t*2+n.z)*.035;
 function at(x,y,z){return [n.x+x*co+z*si,.14+y+bob,n.z-x*si+z*co]}
@@ -221,7 +227,7 @@ let K=[side*.155,H[1]+dy/dist*along+dz/dist*bend,H[2]+dz/dist*along-dy/dist*bend
 limb(H,K,.255,.25,'blue');oval(K,[.235,.22,.24],'blue');limb(K,F,.19,.19,'blue');
 oval([F[0],F[1]-.025,F[2]+.09],[.24,.19,.43],'shirt');
 oval([F[0],F[1]-.105,F[2]+.09],[.245,.065,.43],'white');
-let S=[side*.295,hip+.52,lean*.65],E=[side*.40,hip+.24,lean*.7-wave*.20],W=[side*.37,hip+.13+Math.abs(wave)*.08,lean*.7-wave*.40+.08];
+let S=[side*.295,hip+.52,lean*.65],E=[side*.41,hip+.17,lean*.7-wave*.23],W=[side*.38,hip-.08+Math.abs(wave)*.09,lean*.7-wave*.46+.10];
 if(hero&&airBlend>.05){let f=airBlend;E=E.map((v,i)=>v*(1-f)+[side*(.52-tuck*.19),hip+.46,lean-.08][i]*f);W=W.map((v,i)=>v*(1-f)+[side*(.67-tuck*.34),hip+.52-tuck*.18,lean-.16+tuck*.23][i]*f)}if(!hero){E=[side*.36,hip+.31,.20];W=[side*.14,hip+.50,.39]}
 oval(S,[.23,.25,.24],'shirt');limb(S,E,.20,.20,hero?'shirt':[.72,.31,.35]);oval(E,[.16,.17,.16],'skin');limb(E,W,.15,.15,'skin');oval(W,[.16,.20,.16],'skin');
 }
@@ -360,6 +366,70 @@ houseRound.push([side*14,.85,z-7,1.65,1.65,1.65,[.91,.42,.14]]);
 for(let k=0;k<6;k++)houseRound.push([-side*11.5+Math.sin(k*2)*.18,.35,z-9+k*.42,.45,.45,.62,k%2?[.23,.59,.69]:[.86,.40,.29]]);
 }
 H(-4,2.5,-115,.45,5,.55,'gold');H(4,2.5,-115,.45,5,.55,'gold');H(0,4.8,-115,8.5,.5,.55,'gold');
+// Townscape is an imagined parkour route inspired by Port Huron's waterfront.
+let td=[],ts=[],tn=[],townBeams=[],townRipples=[];decor=td;solid=ts;npcs=tn;
+function T(x,y,z,a,b,c,col,coll=false){B(x,y,z,a,b,c,col,coll)}
+let water=[.08,.47,.67],pave=[.65,.64,.57],brick=[[.67,.35,.24],[.71,.50,.31],[.47,.42,.36],[.75,.57,.38],[.55,.31,.27]];
+T(-14.5,-.36,-45,52,.8,194,[.47,.48,.38]);
+T(58,-.27,-45,92,.5,205,water);
+T(5,.025,-45,13,.12,190,pave);
+T(11.4,.04,-45,.65,.20,190,'roof');
+T(-6,.015,-45,8,.08,190,'road');
+for(let z=46;z>-138;z-=2){
+T(8.5,.095,z,5.5,.012,.035,[.43,.44,.41]);
+T(11.1,.55,z,.075,1.0,.075,'roof');
+if(Math.round(z)%4===0)T(-6,.066,z,.12,.018,1.7,'gold');
+}
+T(11.1,1.04,-45,.08,.08,188,'roof');
+for(let i=0;i<15;i++){
+let z=40-i*12,h=5+(i%4)*1.5,x=-19-(i%3)*1.4,col=brick[i%5];
+T(x,h/2,z,12,h,10,col,true);T(x,h+.14,z,12.5,.28,10.5,'roof');
+T(x+6.1,2.4,z,.30,.40,9.4,i%2?'blue':'wood');
+T(x+6.25,1.20,z,.20,2.1,1.2,'wood');
+for(let k of [-1,1]){
+T(x+6.22,1.35,z+k*2.8,.18,1.9,2.7,'white');T(x+6.34,1.35,z+k*2.8,.14,1.65,2.4,'glass');
+for(let yy=3.6;yy<h-.5;yy+=2.1){
+T(x+6.12,yy,z+k*2.8,.16,1.48,1.65,'white');T(x+6.23,yy,z+k*2.8,.15,1.22,1.38,'glass');
+T(x+6.34,yy-.75,z+k*2.8,.34,.12,1.8,'roof');
+}}
+T(x,h+.5,z-2,2.4,.7,2.1,[.44,.49,.50]);
+if(i%2===0){T(4,.52,z,1.15,.16,2.6,'wood');for(let k of [-1,1])T(4,.28,z+k*.9,.18,.48,.18,'roof')}
+T(9.7,1.65,z,.12,3.3,.12,'roof');T(9.7,3.32,z,.55,.23,.55,'gold');
+if(i%2){T(1,.34,z,1.5,.55,2.0,[.39,.42,.31],true);T(1,.77,z,1.4,.4,1.8,[.27,.55,.31])}
+tn.push({x:7.6,z:z-3,s:1});
+}
+for(let i=0;i<26;i++){let z=35-i*5.9,x=[-1,5,2,-2][i%4],h=[.8,1.25,1.75,.95][i%4];
+T(x,h/2+.09,z,1.7,h,2.0,i%2?'wood':'roof',true);T(x,h+.11,z,1.78,.10,2.08,'gold');
+}
+// Lettered downtown storefronts.
+let townNames=['River Books','Harbor Cafe','Main Street','Blue Water','Marina Shop','Lake Goods'];
+for(let i=0;i<15;i++){
+let z=40-i*12,x=-19-(i%3)*1.4+6.48;
+ctx.clearRect(0,0,100,22);ctx.fillStyle='white';ctx.fillText(townNames[i%townNames.length],50,11);
+let data=ctx.getImageData(0,0,100,22).data;
+for(let yy=3;yy<19;yy+=2)for(let xx=0;xx<100;xx+=2)if(data[(yy*100+xx)*4+3]>110)
+T(x,2.42+(11-yy)*.018,z+(xx-50)*.068,.03,.04,.14,'white');
+}
+// Twin blue steel spans across the river.
+let steel=[.12,.38,.68];
+for(let zz of [-72,-84]){
+T(51,8,zz,108,.85,8,steel);
+for(let xx of [12,48,88]){T(xx,3.6,zz,2.4,7.2,7.6,[.49,.51,.49]);}
+for(let edge of [-3.6,3.6]){
+T(51,8.8,zz+edge,108,.16,.16,steel);
+for(let xx=0;xx<105;xx+=4)T(xx,8.55,zz+edge,.12,.65,.12,steel);
+for(let j=0;j<16;j++){
+let x0=5+j*6.1,x1=x0+6.1,y0=9+13*Math.sin(Math.PI*j/16),y1=9+13*Math.sin(Math.PI*(j+1)/16);
+townBeams.push([[x0,y0,zz+edge],[x1,y1,zz+edge],.46,steel]);
+townBeams.push([[x0,8.6,zz+edge],[x0,y0,zz+edge],.20,steel]);
+townBeams.push([[x0,8.6,zz+edge],[x1,y1,zz+edge],.18,steel]);
+}}
+}
+let seed=21;function randTown(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+for(let i=0;i<210;i++){let x=14+randTown()*80,z=48-randTown()*185;townRipples.push([x,z,.4+randTown()*2.8])}
+for(let i=0;i<8;i++){let z=30-i*20;T(15,.19,z,7,.23,2.5,'wood');T(18,.18,z,1.0,.3,3.2,'roof')}
+T(-4,2.5,-115,.45,5,.55,'gold');T(10,2.5,-115,.45,5,.55,'gold');T(3,4.8,-115,14.5,.5,.55,'gold');
+let townWorld={decor:td,solid:ts,npcs:tn};
 decor=streetWorld.decor;solid=streetWorld.solid;npcs=streetWorld.npcs;
 let houseWorld={decor:hd,solid:hs,npcs:hn};
 let batches=[];
@@ -371,6 +441,7 @@ function rebuildBatches(){for(let b of batches)gl.deleteBuffer(b.buffer);batches
 for(let b of decor){let [x,y,z,a,h,c,col]=b;let key=Math.max(a,c)>50?999:Math.floor(z/18);if(!chunks.has(key))chunks.set(key,[]);let ar=chunks.get(key),rgb=typeof col==='string'?colors[col]:col;
 for(let i=0;i<cubeCount*6;i+=6){ar.push(x+verts[i]*a,y+verts[i+1]*h,z+verts[i+2]*c,verts[i+3],verts[i+4],verts[i+5],...rgb)}
 }
+if(currentMap==='town'){for(let [A,B,width,rgb] of townBeams){let d=B.map((v,i)=>v-A[i]),len=Math.hypot(...d);if(len<.01)continue;let Y=d.map(v=>v/len),X=norm(cross(Y,Math.abs(Y[2])>.9?[1,0,0]:[0,0,1])),Z=cross(X,Y),mid=A.map((v,i)=>(v+B[i])/2);let key=Math.floor(mid[2]/18);if(!chunks.has(key))chunks.set(key,[]);let ar=chunks.get(key);for(let i=0;i<cubeCount*6;i+=6){let pos=mid.map((v,k)=>v+X[k]*verts[i]*width+Y[k]*verts[i+1]*len+Z[k]*verts[i+2]*width);let n=mid.map((v,k)=>X[k]*verts[i+3]+Y[k]*verts[i+4]+Z[k]*verts[i+5]);ar.push(...pos,...n,...rgb)}}}
 for(let [key,ar] of chunks){let buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ar),gl.STATIC_DRAW);batches.push({key,buffer,count:ar.length/9})}
 }
 }
@@ -378,9 +449,9 @@ rebuildBatches();
 let sp=gl.getAttribLocation(staticProg,'p'),sn=gl.getAttribLocation(staticProg,'n'),sc=gl.getAttribLocation(staticProg,'tint'),sv=gl.getUniformLocation(staticProg,'vp'),sm=gl.getUniformLocation(staticProg,'model');
 const identity=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function switchMap(name,transition=true){
-currentMap=name;let world=name==='house'?houseWorld:streetWorld;
+currentMap=name;let world=name==='house'?houseWorld:name==='town'?townWorld:streetWorld;
 decor=world.decor;solid=world.solid;npcs=world.npcs;rebuildBatches();reset();
-document.querySelector('#hud small').textContent=name==='house'?'MINIATURE HOUSE RUN':'NEIGHBORHOOD RUN';
+document.querySelector('#hud small').textContent=name==='house'?'MINIATURE HOUSE RUN':name==='town'?'PORT HURON · TOWNSCAPE':'NEIGHBORHOOD RUN';
 if(name==='house'&&transition){let veil=document.querySelector('#shrink');veil.style.display='grid';setTimeout(()=>veil.style.display='none',850)}
 }
 function drawStatic(vpm,z){
@@ -413,7 +484,7 @@ document.querySelector('#back').onclick=()=>{closePanel();paused=was;if(was)paus
 function pause(){paused=true;keys={};showPanel('<small>RUN PAUSED</small><h2>Paused</h2><button id="resume">Resume</button><button id="again">Restart</button><button id="opts">Settings</button><button id="home">Main menu</button>');
 document.querySelector('#resume').onclick=()=>{paused=false;closePanel()};document.querySelector('#again').onclick=()=>{reset();start()};document.querySelector('#opts').onclick=settings;document.querySelector('#home').onclick=()=>{reset();playing=false;document.body.classList.remove("running");closePanel();document.querySelector('#overlay').style.display='grid'}}
 function results(){paused=true;let rating=score>=1500?'S':score>=800?'A':score>=400?'B':'C';try{let best=+(localStorage.getItem('blockrunnerBest')||0);localStorage.setItem('blockrunnerBest',Math.max(best,score))}catch(e){}
-showPanel('<small>RUN COMPLETE</small><h2>Rating '+rating+'</h2><p>Score '+score+' · '+Math.round(elapsed*10)/10+'s<br>155 m · '+tricks+' moves · '+photos+' photos</p><button id="again">Run again</button>'+(currentMap==='neighborhood'?'<button id="nextMap">Next map · House run</button>':''));document.querySelector('#again').onclick=()=>{reset();start()};if(currentMap==='neighborhood')document.querySelector('#nextMap').onclick=()=>{switchMap('house');start()}}
+showPanel('<small>RUN COMPLETE</small><h2>Rating '+rating+'</h2><p>Score '+score+' · '+Math.round(elapsed*10)/10+'s<br>155 m · '+tricks+' moves · '+photos+' photos</p><button id="again">Run again</button>'+(currentMap!=='town'?'<button id="nextMap">Next map · '+(currentMap==='neighborhood'?'House run':'Townscape')+'</button>':''));document.querySelector('#again').onclick=()=>{reset();start()};if(currentMap!=='town')document.querySelector('#nextMap').onclick=()=>{switchMap(currentMap==='neighborhood'?'house':'town');start()}}
 document.querySelector('#pauseButton').onclick=()=>{if(playing&&!done){if(paused){paused=false;closePanel()}else pause()}};document.querySelector('#settingsOpen').onclick=settings;
 document.querySelector('#controlsOpen').onclick=()=>{showPanel('<small>FIELD GUIDE</small><h2>Controls</h2><p>WASD / arrows · Move<br>Space · Jump<br>Shift · Sprint<br>C · Slide<br>F · Air flip<br>Esc · Pause<br>R · Restart</p><button id="back">Back</button>');document.querySelector('#back').onclick=closePanel};
 let last=0,t=0;function frame(ms){let dt=Math.min(.05,(ms-last)/1000||0);last=ms;t+=dt;if(playing&&!done&&!paused){elapsed+=dt;step(dt);comboTime-=dt;if(comboTime<=0)combo=1;shake=Math.max(0,shake-dt*.5);if(done)results()}notice-=dt;flash-=dt;lastPhoto-=dt;if(notice<=0)document.querySelector('#msg').textContent='';
@@ -423,7 +494,11 @@ for(let j=1;j<=16;j++){let u=j/16,q=target.map((v,i)=>v+(eye[i]-v)*u);
 if(solid.some(o=>Math.abs(q[0]-o.x)<o.a/2+.16&&Math.abs(q[2]-o.z)<o.c/2+.16&&Math.abs(q[1]-o.y)<o.b/2+.15)){eye=target.map((v,i)=>v+(cam[i]-v)*Math.max(.18,(j-2)/16));break}}
 fov+=(.92+(keys.shift&&playing&&!paused?.14:0)-fov)*(1-Math.exp(-dt*5));eye=[eye[0]+Math.sin(t*81)*shake,eye[1]+Math.cos(t*67)*shake,eye[2]];let vpm=mul(perspective(w/h,fov),look(eye,target));gl.uniformMatrix4fv(VP,false,vpm);
 drawStatic(vpm,p.z);
-if(currentMap==='neighborhood'){for(let f of foliage)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,true)}else{for(let f of houseRound)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,true);for(let f of houseCyl)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,2)}
+if(currentMap==='neighborhood'){for(let f of foliage)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,true)}else if(currentMap==='house'){for(let f of houseRound)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,true);for(let f of houseCyl)if(Math.abs(f[2]-p.z)<40)box(...f,0,0,2)}
+if(currentMap==='town'){
+
+for(let i=0;i<townRipples.length;i+=tablet?7:4){let [x,z,len]=townRipples[i];if(Math.abs(z-p.z)<48&&(!tablet||i%2===0))box(x+Math.sin(t*.7+i)*.18,.005,z,len,.012,.045,[.34,.67,.77])}
+}
 for(let q of particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vy-=4*dt;if(q.life>0){let r=.10*q.life;box(q.x,q.y,q.z,r,r,r,q.fart?[.48,.72,.25]:[.72,.64,.49],0,0,true)}}particles=particles.filter(q=>q.life>0);for(let n of npcs){if(currentMap==='house')toyPhotographer(n,t);else person(n.x,.14,n.z,n.s>0?-Math.PI/2:Math.PI/2,false,0)}if(currentMap==='house'&&Math.abs(p.x-32)<48&&Math.abs(p.z-(-40))<115)dachshund(t);
 box(p.x,.09,p.z,.95,.012,.85,[.18,.24,.25],0,0,true);person(p.x,p.y,p.z,faceAng,true,(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright)?stride:stride);
 if(flash>0&&!window.captured){window.captured=true;document.querySelector('#photo').style.display='block';document.querySelector('#snap').src=canvas.toDataURL('image/jpeg',.8)}
